@@ -4,6 +4,11 @@ import javafx.animation.*;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.stage.FileChooser;
+import java.io.File;
+import java.util.prefs.Preferences;
 import javafx.util.Duration;
 import java.awt.Toolkit;
 import java.time.*;
@@ -15,6 +20,9 @@ public class AlarmPane extends VBox {
     private final Label status = new Label("No alarm set");
     private final Button clear = new Button("Clear");
     private LocalDateTime target;
+    private final Preferences prefs = Preferences.userNodeForPackage(AlarmPane.class);
+    private final Label songLabel = new Label();
+    private File song;
 
     public AlarmPane(StackPane root) {
         super(22);
@@ -45,7 +53,51 @@ public class AlarmPane extends VBox {
         HBox buttons = new HBox(10, set, clear);
         buttons.setAlignment(Pos.CENTER);
         status.getStyleClass().add("muted");
-        getChildren().addAll(picker, buttons, status);
+
+        String saved = prefs.get("song", null);
+        if (saved != null && new File(saved).isFile()) song = new File(saved);
+        showSong();
+        songLabel.getStyleClass().add("muted");
+        songLabel.setMaxWidth(340);
+
+        Button choose = new Button("Choose song");
+        choose.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Choose alarm song");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                    "Audio files", "*.mp3", "*.wav", "*.m4a", "*.aif", "*.aiff"));
+            File file = chooser.showOpenDialog(getScene().getWindow());
+            if (file == null) return;
+            song = file;
+            prefs.put("song", file.getAbsolutePath());
+            showSong();
+        });
+        Button useBeep = new Button("Use beep");
+        useBeep.setOnAction(e -> {
+            song = null;
+            prefs.remove("song");
+            showSong();
+        });
+        HBox songButtons = new HBox(10, choose, useBeep);
+        songButtons.setAlignment(Pos.CENTER);
+        getChildren().addAll(picker, buttons, status, songLabel, songButtons);
+    }
+
+    private void showSong() {
+        songLabel.setText("Sound: " + (song == null ? "Beep" : song.getName()));
+    }
+
+    // Returns null if the song cannot be played, so the alarm can beep instead
+    private MediaPlayer createPlayer(Runnable fallback) {
+        if (song == null || !song.isFile()) return null;
+        try {
+            MediaPlayer player = new MediaPlayer(new Media(song.toURI().toString()));
+            player.setCycleCount(MediaPlayer.INDEFINITE);
+            player.setOnError(fallback);
+            return player;
+        } catch (RuntimeException ex) {
+            return null;
+        }
     }
 
     private Spinner<Integer> spinner(int max, int value) {
@@ -98,11 +150,14 @@ public class AlarmPane extends VBox {
                 new KeyFrame(Duration.ZERO, e -> Toolkit.getDefaultToolkit().beep()),
                 new KeyFrame(Duration.seconds(1)));
         beep.setCycleCount(Animation.INDEFINITE);
-        beep.play();
+        MediaPlayer player = createPlayer(beep::play);
+        if (player == null) beep.play();
+        else player.play();
 
         Runnable close = () -> {
             shake.stop();
             beep.stop();
+            if (player != null) player.dispose();
             root.getChildren().remove(overlay);
         };
         stop.setOnAction(e -> close.run());
