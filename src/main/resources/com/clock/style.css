@@ -1,0 +1,27 @@
+.app { -bg: #14213d; -surface: #223354; -ink: #f5f7ff; -soft: #9fb0d0; -accent: #ffb703;
+  -fx-background-color: -bg; -fx-font-family: "Segoe UI", "Helvetica Neue", sans-serif; }
+.app.light { -bg: #eef3fb; -surface: #ffffff; -ink: #14213d; -soft: #5b6b8c; -accent: #e8590c; }
+.label { -fx-text-fill: -ink; }
+.muted { -fx-text-fill: -soft; -fx-font-size: 15px; }
+.big-time { -fx-font-size: 42px; -fx-font-weight: bold; }
+.stopwatch { -fx-font-family: "Consolas", monospace; -fx-font-size: 54px; }
+.button, .toggle-button { -fx-background-color: -surface; -fx-text-fill: -ink;
+  -fx-background-radius: 20; -fx-padding: 9 18; -fx-cursor: hand; }
+.button:hover, .toggle-button:hover { -fx-scale-x: 1.05; -fx-scale-y: 1.05; }
+.button:focused, .toggle-button:focused { -fx-border-color: -soft; -fx-border-radius: 20; }
+.primary, .toggle-button:selected { -fx-background-color: -accent; -fx-text-fill: #14213d; }
+.link { -fx-background-color: transparent; -fx-text-fill: -soft; }
+.dial { -fx-fill: -surface; }
+.ring { -fx-fill: transparent; -fx-stroke: -accent; -fx-stroke-width: 4; }
+.tick { -fx-stroke: -soft; -fx-stroke-width: 3; }
+.hour-hand { -fx-stroke: -ink; -fx-stroke-width: 7; -fx-stroke-line-cap: round; }
+.minute-hand { -fx-stroke: -ink; -fx-stroke-width: 4; -fx-stroke-line-cap: round; }
+.second-hand { -fx-stroke: -accent; -fx-stroke-width: 2; }
+.pin { -fx-fill: -accent; }
+.spinner { -fx-background-color: -surface; -fx-background-radius: 12; }
+.spinner .text-field { -fx-background-color: transparent; -fx-text-fill: -ink;
+  -fx-font-size: 30px; -fx-alignment: center; }
+.list-view { -fx-background-color: -surface; -fx-background-radius: 12; -fx-padding: 6; }
+.list-cell { -fx-background-color: transparent; -fx-text-fill: -ink; }
+.overlay { -fx-background-color: rgba(0,0,0,0.7); }
+.card { -fx-background-color: -surface; -fx-background-radius: 20; }
